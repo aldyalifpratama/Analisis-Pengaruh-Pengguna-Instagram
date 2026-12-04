@@ -1,0 +1,150 @@
+---
+title: "Analisis Pengaruh Penggunaan Instagram terhadap Konsentrasi Belajar"
+author: |
+    <table>  
+    <tr><td>Aldy Alif Pratama</td><td style="padding-left: 20px;">(3337260088)</td></tr>
+    <tr><td>Fuat Abdul Hurairah</td><td style="padding-left: 20px;">(3337260044)</td></tr>
+    <tr><td>M. Al Aqil</td><td style="padding-left: 20px;">(3337260031)</td></tr>
+    <tr><td>Nurul afrianti</td><td style="padding-left: 20px;">(3337260043)</td></tr>
+    <tr><td>Rizca Maulidya Afrilian</td><td style="padding-left: 20px;">(3337260030)</td></tr>
+    </table>
+date: |
+    
+    **Kelas: C26**
+    
+    **Kelompok: 6**
+    
+    ``r format(Sys.Date(), '%d %B %Y')``
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+data <- read_excel("Analisis Pengaruh Pengguna Instagram Terhadap Konsentrasi Belajar Mahasiswa (Jawaban).xlsx")
+```
+
+## 1. Profil Responden
+
+### Program Studi
+
+```{r prodi}
+data %>%
+  count(`Program Studi`) %>%
+  ggplot(aes(x=reorder(`Program Studi`, n), y=n)) +
+  geom_col(fill="#3679A8") +
+  coord_flip() +
+  labs(x="Program Studi", y="Jumlah responden", title="Responden berdasarkan Program Studi") +
+  theme_minimal()
+```
+
+### Semester
+
+```{r semester}
+data %>%
+  count(Semester) %>%
+  ggplot(aes(x=factor(Semester), y=n)) +
+  geom_col(fill="#54A6A6") +
+  labs(x="Semester", y="Jumlah responden", title="Responden berdasarkan Semester") +
+  theme_minimal()
+```
+
+**Profil Responden**
+
+Penelitian melibatkan 50 mahasiswa dari berbagai program studi Fakultas Teknik Untirta. Mayoritas responden berasal dari Informatika sebanyak 26 orang (52%) dan berada pada semester 1 sebanyak 46 orang (92%). Responden lainnya berasal dari berbagai program studi teknik dengan jumlah yang lebih sedikit.
+
+Interpretasi: Responden didominasi mahasiswa semester 1 dan program studi Informatika, sehingga profil data lebih banyak menggambarkan pengalaman mahasiswa kelompok tersebut.
+
+## 2. Variabel X1 — Durasi Penggunaan Instagram
+
+```{r durasi}
+durasi_col <- names(data)[4]
+data %>%
+  count(.data[[durasi_col]]) %>%
+  ggplot(aes(x=reorder(.data[[durasi_col]], n), y=n)) +
+  geom_col(fill="#3679A8") +
+  coord_flip() +
+  labs(x="Durasi per hari", y="Jumlah responden", title="Durasi Penggunaan Instagram") +
+  theme_minimal()
+```
+
+**Durasi Penggunaan Instagram (X1)**
+
+Mayoritas responden menggunakan Instagram selama 1–2 jam per hari (36%). Namun, 22% responden menggunakannya lebih dari 6 jam per hari, menunjukkan adanya kelompok dengan durasi penggunaan cukup tinggi.
+
+
+## 3. Variabel X2 — Frekuensi Membuka Instagram
+
+```{r frekuensi}
+frekuensi_col <- names(data)[5]
+data %>%
+  count(.data[[frekuensi_col]]) %>%
+  ggplot(aes(x=reorder(.data[[frekuensi_col]], n), y=n)) +
+  geom_col(fill="#54A6A6") +
+  coord_flip() +
+  labs(x="Frekuensi membuka Instagram", y="Jumlah responden",
+       title="Frekuensi Penggunaan Instagram") +
+  theme_minimal()
+```
+
+**Frekuensi Penggunaan Instagram (X2)**
+
+Sebanyak 58% responden membuka Instagram 6–10 kali sehari. Hal ini menunjukkan Instagram cukup sering diakses dalam aktivitas sehari-hari mahasiswa
+
+## 4. Variabel X3 — Paparan Konten Hiburan
+
+```{r paparan}
+x3_cols <- names(data)[6:9]
+x3_long <- data %>%
+  select(all_of(x3_cols)) %>%
+  pivot_longer(everything(), names_to="Pernyataan", values_to="Jawaban") %>%
+  filter(!is.na(Jawaban)) %>%
+  count(Pernyataan, Jawaban)
+
+ggplot(x3_long, aes(x=Jawaban, y=n, fill=Jawaban)) +
+  geom_col(show.legend=FALSE) +
+  facet_wrap(~Pernyataan, scales="free_y") +
+  labs(x="Jawaban", y="Jumlah", title="Jawaban Paparan Konten Hiburan") +
+  theme_minimal() +
+  theme(axis.text.x=element_text(angle=35, hjust=1),
+        strip.text=element_text(size=8))
+```
+
+**Paparan Konten Hiburan (X3)**
+
+Sebanyak 62% responden setuju atau sangat setuju sering melihat konten hiburan seperti meme, video lucu, dan Reels. Artinya, konten hiburan cukup banyak dijumpai oleh responden.
+
+## 5. Variabel Y — Konsentrasi Belajar
+
+```{r konsentrasi}
+y_cols <- names(data)[10:15]
+y_long <- data %>%
+  select(all_of(y_cols)) %>%
+  pivot_longer(everything(), names_to="Pernyataan", values_to="Jawaban") %>%
+  filter(!is.na(Jawaban)) %>%
+  count(Pernyataan, Jawaban)
+
+ggplot(y_long, aes(x=Jawaban, y=n, fill=Jawaban)) +
+  geom_col(show.legend=FALSE) +
+  facet_wrap(~Pernyataan, scales="free_y") +
+  labs(x="Jawaban", y="Jumlah", title="Distribusi Jawaban Konsentrasi Belajar") +
+  theme_minimal() +
+  theme(axis.text.x=element_text(angle=35, hjust=1),
+        strip.text=element_text(size=8))
+```
+
+**Konsentrasi Belajar (Y)**
+
+Sebanyak 56% responden setuju atau sangat setuju merasa sulit mempertahankan konsentrasi belajar setelah membuka Instagram. Hal ini menunjukkan adanya indikasi gangguan konsentrasi yang dirasakan sebagian responden.
+
+## 6. Kesimpulan
+Data deskriptif menunjukkan Instagram cukup sering digunakan mahasiswa dan konten hiburan cukup banyak dijumpai. Sebagian responden juga merasa kesulitan mempertahankan konsentrasi setelah menggunakan Instagram. Namun, pengaruh statistik antarvariabel masih perlu diuji lebih lanjut.
